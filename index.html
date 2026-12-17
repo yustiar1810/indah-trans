@@ -18,6 +18,7 @@ input,select{width:100%;padding:13px 12px;border:1px solid #cbd8ce;border-radius
 small,.hint{color:var(--muted);font-size:12px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .options{display:grid;gap:9px}.option{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer}.option input{width:auto;accent-color:var(--green)}.option span{flex:1;font-size:14px}.option b{font-size:13px;white-space:nowrap}
 button{width:100%;border:0;border-radius:11px;background:var(--green);color:white;font-size:16px;font-weight:800;padding:15px;cursor:pointer}
+.map-button{margin:8px 0;background:#e8f4eb;color:#14532d;border:1px solid #c8dfce;font-size:13px;padding:11px;font-weight:700}
 .result{background:#f0f8f2;border:1px solid #cde7d4;border-radius:13px;padding:16px;margin-top:14px;display:none}
 .total{font-size:29px;font-weight:800;color:var(--green);margin:5px 0 12px}
 .line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #d4e1d7;font-size:13px}.line:last-child{border:0}
@@ -39,8 +40,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
     <div class="field"><label for="service">Jenis layanan</label>
       <select id="service"><option>Pindahan kost</option><option>Pindahan rumah</option><option>Pindahan kantor / toko</option><option>Pengiriman barang</option><option>Antar jemput KKN</option><option>Lainnya</option></select>
     </div>
-    <div class="field"><label for="pickup">Alamat penjemputan</label><input id="pickup" placeholder="Contoh: Ngestiharjo, Bantul"></div>
-    <div class="field"><label for="destination">Alamat tujuan</label><input id="destination" placeholder="Contoh: Seturan, Sleman"></div>
+    <div class="field">
+      <label for="pickup">Lokasi penjemputan</label>
+      <input id="pickup" placeholder="Tempel alamat atau link lokasi Google Maps di sini">
+      <button class="map-button" type="button" onclick="openMaps('pickup')">📍 Pilih penjemputan di Google Maps</button>
+      <small>Buka Google Maps, pilih/tahan titik lokasi penjemputan, tekan Bagikan, lalu salin link dan tempel di kolom ini.</small>
+    </div>
+    <div class="field">
+      <label for="destination">Lokasi pengantaran / tujuan</label>
+      <input id="destination" placeholder="Tempel alamat atau link lokasi Google Maps di sini">
+      <button class="map-button" type="button" onclick="openMaps('destination')">📍 Pilih tujuan di Google Maps</button>
+      <small>Pilih titik tujuan di Google Maps, tekan Bagikan, lalu salin link dan tempel di kolom ini.</small>
+    </div>
     <div class="field"><label for="distance">Jarak perjalanan (km)</label><input id="distance" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Masukkan jarak dari Google Maps"><small>Untuk versi awal, masukkan jarak rute dari Google Maps. Fitur pengisian jarak otomatis akan disambungkan setelah pengaturan Google Maps tersedia.</small></div>
   </section>
   <section class="card">
@@ -76,6 +87,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
 </main>
 <footer>INDAH TRANS • Melayani angkutan dan pengiriman barang</footer>
 <script>
+function openMaps(fieldId){
+  const value=document.getElementById(fieldId).value.trim();
+  const url=value
+    ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(value)
+    : 'https://www.google.com/maps';
+  window.open(url,'_blank','noopener');
+}
 const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
 document.getElementById('calculate').addEventListener('click',()=>{
   const raw = document.getElementById('distance').value;
@@ -97,8 +115,8 @@ document.getElementById('calculate').addEventListener('click',()=>{
   const msg=[
     'Halo INDAH TRANS, saya ingin memesan jasa angkutan.',
     'Layanan: '+service,
-    'Penjemputan: '+(document.getElementById('pickup').value||'-'),
-    'Tujuan: '+(document.getElementById('destination').value||'-'),
+    'Lokasi penjemputan: '+(document.getElementById('pickup').value||'-'),
+    'Link/alamat tujuan: '+(document.getElementById('destination').value||'-'),
     'Jarak: '+km+' km',
     'Kendaraan: '+vehicle,
     'Tenaga bongkar muat: '+crewLabel,
