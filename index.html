@@ -183,44 +183,92 @@ function updateMapStatus(){
 }
 function closeMap(){document.getElementById('mapModal').style.display='none';searchResults.style.display='none'}
 function chooseSearchResult(item){
-  const coords=item.geometry.coordinates; // GeoJSON: [longitude, latitude]
-  const props=item.properties||{};
-  const label=props.name||props.street||props.city||props.district||'Lokasi terpilih';
-  const detail=[props.name,props.street,props.housenumber,props.district,props.city,props.state].filter(Boolean);
-  const address=[...new Set(detail)].join(', ')||label;
+  const lat=Number(item.lat), lon=Number(item.lon);
+  const address=item.address||'Lokasi terpilih';
   searchInput.value=address;
   searchResults.style.display='none';
-  map.setView([coords[1],coords[0]],17);
-  setPending(coords[1],coords[0],address);
+  map.setView([lat,lon],17);
+  setPending(lat,lon,address);
+}
+function showSearchMessage(message){
+  searchResults.innerHTML='';
+  const div=document.createElement('div');
+  div.className='search-result';
+  div.textContent=message;
+  searchResults.appendChild(div);
+  searchResults.style.display='block';
+}
+function photonResults(data){
+  return (data.features||[]).map(feature=>{
+    const p=feature.properties||{};
+    const coords=feature.geometry&&feature.geometry.coordinates;
+    if(!coords||coords.length<2)return null;
+    const parts=[p.name,p.street,p.housenumber,p.district,p.city,p.state,p.country]
+      .filter(Boolean);
+    return {lat:coords[1],lon:coords[0],address:[...new Set(parts)].join(', ')||'Lokasi terpilih'};
+  }).filter(Boolean);
+}
+function openMeteoResults(data){
+  return (data.results||[]).map(item=>{
+    const parts=[item.name,item.admin2,item.admin1,item.country].filter(Boolean);
+    return {lat:item.latitude,lon:item.longitude,address:[...new Set(parts)].join(', ')||item.name};
+  }).filter(item=>Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
+}
+function showSearchResults(results){
+  searchResults.innerHTML='';
+  if(!results.length){
+    showSearchMessage('Lokasi tidak ditemukan. Coba tambahkan nama kota, misalnya “Malioboro, Yogyakarta”.');
+    return;
+  }
+  results.forEach(item=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='search-result';
+    b.textContent=item.address;
+    b.addEventListener('click',()=>chooseSearchResult(item));
+    searchResults.appendChild(b);
+  });
+  searchResults.style.display='block';
 }
 searchInput.addEventListener('input',()=>{
   clearTimeout(searchTimer);
   if(searchController)searchController.abort();
   const q=searchInput.value.trim();
   if(q.length<3){searchResults.style.display='none';searchResults.innerHTML='';return}
-  searchResults.innerHTML='<div class="search-result">Mencari lokasi...</div>';
-  searchResults.style.display='block';
+  showSearchMessage('Mencari lokasi...');
   searchTimer=setTimeout(async()=>{
-    searchController=new AbortController();
+    const controller=new AbortController();
+    searchController=controller;
+    const signal=controller.signal;
     try{
-      const url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&lang=id&limit=6&lat=-7.8&lon=110.37';
-      const response=await fetch(url,{signal:searchController.signal,headers:{'Accept':'application/json'}});
-      if(!response.ok)throw new Error('Pencarian sementara tidak tersedia');
-      const data=await response.json();
-      searchResults.innerHTML='';
-      if(!data.features||!data.features.length){searchResults.innerHTML='<div class="search-result">Lokasi tidak ditemukan. Coba kata kunci lain.</div>';return}
-      data.features.forEach(item=>{
-        const p=item.properties||{};
-        const label=[p.name,p.street,p.housenumber,p.district,p.city,p.state].filter(Boolean);
-        const text=[...new Set(label)].join(', ')||'Lokasi tanpa nama';
-        const b=document.createElement('button');b.type='button';b.className='search-result';b.textContent=text;
-        b.addEventListener('click',()=>chooseSearchResult(item));searchResults.appendChild(b);
-      });
-      searchResults.style.display='block';
+      let results=[];
+      // Layanan utama: Photon (pencarian tempat dan alamat).
+      try{
+        const photonUrl='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&lang=id&limit=6&lat=-7.8&lon=110.37';
+        const response=await fetch(photonUrl,{signal,headers:{'Accept':'application/json'}});
+        if(response.ok){
+          const data=await response.json();
+          results=photonResults(data);
+        }
+      }catch(err){
+        if(err.name==='AbortError')throw err;
+      }
+      // Cadangan: Open-Meteo Geocoding, tanpa API key.
+      if(!results.length){
+        const backupUrl='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=id&format=json&countryCode=ID';
+        const response=await fetch(backupUrl,{signal,headers:{'Accept':'application/json'}});
+        if(!response.ok)throw new Error('Layanan pencarian cadangan tidak merespons');
+        const data=await response.json();
+        results=openMeteoResults(data);
+      }
+      if(signal.aborted)return;
+      showSearchResults(results);
     }catch(err){
-      if(err.name!=='AbortError'){searchResults.innerHTML='<div class="search-result">Pencarian gagal. Periksa internet lalu coba lagi.</div>';searchResults.style.display='block'}
+      if(err.name!=='AbortError'){
+        showSearchMessage('Pencarian alamat sedang tidak tersedia. Coba lagi sebentar, atau pilih titik langsung dengan mengetuk peta.');
+      }
     }
-  },550);
+  },700);
 });
 document.addEventListener('click',e=>{if(!document.getElementById('mapSearchWrap').contains(e.target))searchResults.style.display='none'});
 async function reverseGeocode(lat,lon){
