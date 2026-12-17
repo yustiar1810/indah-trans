@@ -67,7 +67,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
     </div>
     <div id="stops"></div>
     <button class="secondary" type="button" id="addStop">＋ Tambah titik tujuan</button>
-    <p class="hint map-help">Ketik nama tempat atau alamat, pilih saran yang muncul, lalu pin otomatis berpindah. Pin juga bisa digeser untuk memperbaiki titik.</p>
+    <p class="hint map-help">Ketik alamat atau nama tempat. Sistem akan mencoba mencari wilayah Yogyakarta otomatis. Pilih hasil yang muncul; jika alamat belum terdaftar, ketuk peta untuk menentukan titik.</p>
     <div class="field">
       <label>Jarak seluruh rute</label>
       <div id="distanceText" style="font-size:18px;font-weight:800;color:#166534">Belum dihitung</div>
@@ -110,7 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
   <div class="map-panel">
     <div class="map-top"><strong id="mapTitle">Pilih titik lokasi</strong><button type="button" class="secondary" onclick="closeMap()">Tutup ✕</button></div>
     <div id="mapSearchWrap">
-      <input id="placeSearch" type="search" placeholder="Ketik alamat atau nama tempat..." autocomplete="off">
+      <input id="placeSearch" type="search" placeholder="Ketik alamat, nama jalan, nomor rumah, atau nama tempat..." autocomplete="off">
       <div id="searchResults"></div>
     </div>
     <div id="map"></div>
@@ -198,26 +198,10 @@ function showSearchMessage(message){
   searchResults.appendChild(div);
   searchResults.style.display='block';
 }
-function photonResults(data){
-  return (data.features||[]).map(feature=>{
-    const p=feature.properties||{};
-    const coords=feature.geometry&&feature.geometry.coordinates;
-    if(!coords||coords.length<2)return null;
-    const parts=[p.name,p.street,p.housenumber,p.district,p.city,p.state,p.country]
-      .filter(Boolean);
-    return {lat:coords[1],lon:coords[0],address:[...new Set(parts)].join(', ')||'Lokasi terpilih'};
-  }).filter(Boolean);
-}
-function openMeteoResults(data){
-  return (data.results||[]).map(item=>{
-    const parts=[item.name,item.admin2,item.admin1,item.country].filter(Boolean);
-    return {lat:item.latitude,lon:item.longitude,address:[...new Set(parts)].join(', ')||item.name};
-  }).filter(item=>Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
-}
 function showSearchResults(results){
   searchResults.innerHTML='';
   if(!results.length){
-    showSearchMessage('Lokasi tidak ditemukan. Coba tambahkan nama kota, misalnya “Malioboro, Yogyakarta”.');
+    showSearchMessage('Alamat belum ditemukan. Coba ketik nama jalan, nomor rumah, kelurahan, atau kecamatan beserta wilayahnya.');
     return;
   }
   results.forEach(item=>{
@@ -235,56 +219,33 @@ searchInput.addEventListener('input',()=>{
   if(searchController)searchController.abort();
   const q=searchInput.value.trim();
   if(q.length<3){searchResults.style.display='none';searchResults.innerHTML='';return}
-  showSearchMessage('Mencari lokasi...');
+  showSearchMessage('Mencari alamat...');
   searchTimer=setTimeout(async()=>{
     const controller=new AbortController();
     searchController=controller;
     const signal=controller.signal;
     try{
-      let results=[];
-      // Layanan utama: Photon (pencarian tempat dan alamat).
-      try{
-        const photonUrl='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&lang=id&limit=6&lat=-7.8&lon=110.37';
-        const response=await fetch(photonUrl,{signal,headers:{'Accept':'application/json'}});
-        if(response.ok){
-          const data=await response.json();
-          results=photonResults(data);
-        }
-      }catch(err){
-        if(err.name==='AbortError')throw err;
+      const apiKey='0c0451b502154e24b43ad20da93a4892';
+      if(apiKey==='0c0451b502154e24b43ad20da93a4892'){
+        showSearchMessage('API Key Geoapify belum dipasang pada file website.');
+        return;
       }
-      // Cadangan pertama: Nominatim OpenStreetMap, mendukung POI/tempat.
-      if(!results.length){
-        try{
-          const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=id&q='+encodeURIComponent(q);
-          const response=await fetch(nominatimUrl,{signal,headers:{'Accept':'application/json'}});
-          if(response.ok){
-            const data=await response.json();
-            results=(data||[]).map(item=>({
-              lat:item.lat,lon:item.lon,
-              address:item.display_name||'Lokasi terpilih'
-            })).filter(item=>Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
-          }
-        }catch(err){
-          if(err.name==='AbortError')throw err;
-        }
-      }
-      // Cadangan kedua: Open-Meteo Geocoding, terutama untuk nama kota.
-      if(!results.length){
-        const backupUrl='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=id&format=json&countryCode=ID';
-        const response=await fetch(backupUrl,{signal,headers:{'Accept':'application/json'}});
-        if(!response.ok)throw new Error('Layanan pencarian cadangan tidak merespons');
-        const data=await response.json();
-        results=openMeteoResults(data);
-      }
+      const url='https://api.geoapify.com/v1/geocode/autocomplete?text='+encodeURIComponent(q)+'&lang=id&limit=8&filter=countrycode:id&bias=proximity:110.3695,-7.7956&format=json&apiKey='+encodeURIComponent(apiKey);
+      const response=await fetch(url,{signal,headers:{'Accept':'application/json'}});
+      if(!response.ok)throw new Error('Geoapify mengembalikan status '+response.status);
+      const data=await response.json();
+      const results=(data.results||[]).map(item=>{
+        const parts=[item.address_line1,item.address_line2].filter(Boolean);
+        return {lat:item.lat,lon:item.lon,address:parts.join(', ')||item.formatted||'Lokasi terpilih'};
+      }).filter(item=>Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
       if(signal.aborted)return;
       showSearchResults(results);
     }catch(err){
       if(err.name!=='AbortError'){
-        showSearchMessage('Pencarian alamat sedang tidak tersedia. Coba lagi sebentar, atau pilih titik langsung dengan mengetuk peta.');
+        showSearchMessage('Pencarian Geoapify gagal. Periksa API Key dan pembatasan domain, lalu coba lagi.');
       }
     }
-  },700);
+  },500);
 });
 document.addEventListener('click',e=>{if(!document.getElementById('mapSearchWrap').contains(e.target))searchResults.style.display='none'});
 async function reverseGeocode(lat,lon){
