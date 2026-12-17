@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Kalkulator Tarif | INDAH TRANS</title>
+<style>
+:root{--green:#166534;--dark:#123524;--lime:#b7e4c7;--bg:#f3f7f4;--ink:#17251c;--muted:#66756b;--line:#dce7df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#123524,#166534);color:white;padding:25px 18px 32px}
+.wrap{max-width:760px;margin:auto} .brand{font-weight:800;letter-spacing:1.5px;font-size:19px}.tag{color:#d8f3df;font-size:13px;margin-top:6px}
+h1{font-size:29px;line-height:1.15;margin:24px 0 8px}header p{color:#e1f1e5;margin:0;font-size:14px;line-height:1.5}
+main{max-width:760px;margin:-16px auto 36px;padding:0 14px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:14px;box-shadow:0 6px 20px #163b2510}
+h2{font-size:17px;margin:0 0 15px}.field{margin:13px 0}.field label,.group-label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+input,select{width:100%;padding:13px 12px;border:1px solid #cbd8ce;border-radius:10px;font-size:15px;background:white;color:var(--ink)}
+small,.hint{color:var(--muted);font-size:12px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.options{display:grid;gap:9px}.option{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer}.option input{width:auto;accent-color:var(--green)}.option span{flex:1;font-size:14px}.option b{font-size:13px;white-space:nowrap}
+button{width:100%;border:0;border-radius:11px;background:var(--green);color:white;font-size:16px;font-weight:800;padding:15px;cursor:pointer}
+.result{background:#f0f8f2;border:1px solid #cde7d4;border-radius:13px;padding:16px;margin-top:14px;display:none}
+.total{font-size:29px;font-weight:800;color:var(--green);margin:5px 0 12px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #d4e1d7;font-size:13px}.line:last-child{border:0}
+.wa{display:block;text-align:center;text-decoration:none;background:#168447;color:white;padding:14px;border-radius:11px;font-weight:800;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:26px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">🚚 INDAH TRANS</div>
+  <div class="tag">Jasa angkut • Pindahan • Pengiriman barang</div>
+  <h1>Hitung Estimasi Tarifmu</h1>
+  <p>Pilih kendaraan, masukkan jarak perjalanan, lalu lihat perkiraan biaya angkutan dan tenaga bongkar muat.</p>
+</div></header>
+<main>
+  <section class="card">
+    <h2>1. Detail perjalanan</h2>
+    <div class="field"><label for="service">Jenis layanan</label>
+      <select id="service"><option>Pindahan kost</option><option>Pindahan rumah</option><option>Pindahan kantor / toko</option><option>Pengiriman barang</option><option>Antar jemput KKN</option><option>Lainnya</option></select>
+    </div>
+    <div class="field"><label for="pickup">Alamat penjemputan</label><input id="pickup" placeholder="Contoh: Ngestiharjo, Bantul"></div>
+    <div class="field"><label for="destination">Alamat tujuan</label><input id="destination" placeholder="Contoh: Seturan, Sleman"></div>
+    <div class="field"><label for="distance">Jarak perjalanan (km)</label><input id="distance" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Masukkan jarak dari Google Maps"><small>Untuk versi awal, masukkan jarak rute dari Google Maps. Fitur pengisian jarak otomatis akan disambungkan setelah pengaturan Google Maps tersedia.</small></div>
+  </section>
+  <section class="card">
+    <h2>2. Pilih kendaraan</h2>
+    <div class="field"><label for="vehicle">Jenis kendaraan</label>
+      <select id="vehicle"><option>Granmax Pickup</option><option>Granmax Blindvan</option><option>Truk Bak</option><option>Truk Box</option></select>
+      <small>Tarif dasar saat ini sama untuk semua pilihan kendaraan.</small>
+    </div>
+  </section>
+  <section class="card">
+    <h2>3. Tenaga bongkar muat</h2>
+    <div class="options">
+      <label class="option"><input type="radio" name="crew" value="0" checked><span>Tanpa bantuan tenaga bongkar muat</span><b>Gratis</b></label>
+      <label class="option"><input type="radio" name="crew" value="50000"><span>Driver saja (1 orang)</span><b>+Rp50.000</b></label>
+      <label class="option"><input type="radio" name="crew" value="100000"><span>Driver + kenek (2 orang)</span><b>+Rp100.000</b></label>
+    </div>
+    <p class="hint">Biaya tenaga berlaku untuk bantuan proses muat dan bongkar sekaligus.</p>
+  </section>
+  <section class="card">
+    <h2>4. Lihat estimasi biaya</h2>
+    <button id="calculate" type="button">HITUNG TARIF</button>
+    <div class="result" id="result" aria-live="polite">
+      <small>ESTIMASI TOTAL BIAYA</small>
+      <div class="total" id="total">Rp0</div>
+      <div class="line"><span>Tarif angkutan</span><b id="transport">Rp0</b></div>
+      <div class="line"><span>Tenaga bongkar muat</span><b id="crewCost">Rp0</b></div>
+      <div class="line"><span>Jarak</span><b id="shownDistance">-</b></div>
+      <div class="line"><span>Kendaraan</span><b id="shownVehicle">-</b></div>
+      <p class="hint">Ini estimasi berdasarkan tarif dasar yang dimasukkan. Harga akhir dapat dikonfirmasi oleh admin INDAH TRANS.</p>
+      <a class="wa" id="whatsapp" href="#" target="_blank" rel="noopener">PESAN VIA WHATSAPP</a>
+    </div>
+  </section>
+</main>
+<footer>INDAH TRANS • Melayani angkutan dan pengiriman barang</footer>
+<script>
+const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+document.getElementById('calculate').addEventListener('click',()=>{
+  const raw = document.getElementById('distance').value;
+  const km = Number(raw);
+  if(raw.trim()==='' || !Number.isFinite(km) || km<=0){
+    alert('Masukkan jarak perjalanan lebih dari 0 km terlebih dahulu.'); return;
+  }
+  const transport = 70000 + Math.max(0,km-3)*7500;
+  const crew = Number(document.querySelector('input[name="crew"]:checked').value);
+  const total = transport + crew;
+  document.getElementById('total').textContent=rupiah(total);
+  document.getElementById('transport').textContent=rupiah(transport);
+  document.getElementById('crewCost').textContent=rupiah(crew);
+  document.getElementById('shownDistance').textContent=km.toLocaleString('id-ID')+' km';
+  const vehicle=document.getElementById('vehicle').value;
+  const service=document.getElementById('service').value;
+  document.getElementById('shownVehicle').textContent=vehicle;
+  const crewLabel=crew===0?'Tanpa bantuan':crew===50000?'Driver saja':'Driver + kenek';
+  const msg=[
+    'Halo INDAH TRANS, saya ingin memesan jasa angkutan.',
+    'Layanan: '+service,
+    'Penjemputan: '+(document.getElementById('pickup').value||'-'),
+    'Tujuan: '+(document.getElementById('destination').value||'-'),
+    'Jarak: '+km+' km',
+    'Kendaraan: '+vehicle,
+    'Tenaga bongkar muat: '+crewLabel,
+    'Estimasi tarif angkutan: '+rupiah(transport),
+    'Biaya tenaga: '+rupiah(crew),
+    'Estimasi total: '+rupiah(total),
+    'Mohon konfirmasi ketersediaan dan harga akhir. Terima kasih.'
+  ].join('\n');
+  document.getElementById('whatsapp').href='https://wa.me/6282136683656?text='+encodeURIComponent(msg);
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+</script>
+</body>
+</html>
