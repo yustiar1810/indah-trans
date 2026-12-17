@@ -5,26 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14532d">
 <title>Kalkulator Tarif | INDAH TRANS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-:root{--green:#166534;--dark:#123524;--lime:#b7e4c7;--bg:#f3f7f4;--ink:#17251c;--muted:#66756b;--line:#dce7df}
+:root{--green:#166534;--dark:#123524;--bg:#f3f7f4;--ink:#17251c;--muted:#66756b;--line:#dce7df}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
-header{background:linear-gradient(135deg,#123524,#166534);color:white;padding:25px 18px 32px}
-.wrap{max-width:760px;margin:auto} .brand{font-weight:800;letter-spacing:1.5px;font-size:19px}.tag{color:#d8f3df;font-size:13px;margin-top:6px}
+header{background:linear-gradient(135deg,#123524,#166534);color:white;padding:25px 18px 32px}.wrap{max-width:760px;margin:auto}
+.brand{font-weight:800;letter-spacing:1.5px;font-size:19px}.tag{color:#d8f3df;font-size:13px;margin-top:6px}
 h1{font-size:29px;line-height:1.15;margin:24px 0 8px}header p{color:#e1f1e5;margin:0;font-size:14px;line-height:1.5}
-main{max-width:760px;margin:-16px auto 36px;padding:0 14px}
-.card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:14px;box-shadow:0 6px 20px #163b2510}
-h2{font-size:17px;margin:0 0 15px}.field{margin:13px 0}.field label,.group-label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+main{max-width:760px;margin:-16px auto 36px;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:19px;margin-bottom:14px;box-shadow:0 6px 20px #163b2510}
+h2{font-size:17px;margin:0 0 15px}.field{margin:13px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
 input,select{width:100%;padding:13px 12px;border:1px solid #cbd8ce;border-radius:10px;font-size:15px;background:white;color:var(--ink)}
-small,.hint{color:var(--muted);font-size:12px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.options{display:grid;gap:9px}.option{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer}.option input{width:auto;accent-color:var(--green)}.option span{flex:1;font-size:14px}.option b{font-size:13px;white-space:nowrap}
-button{width:100%;border:0;border-radius:11px;background:var(--green);color:white;font-size:16px;font-weight:800;padding:15px;cursor:pointer}
-.map-button{margin:8px 0;background:#e8f4eb;color:#14532d;border:1px solid #c8dfce;font-size:13px;padding:11px;font-weight:700}
-.result{background:#f0f8f2;border:1px solid #cde7d4;border-radius:13px;padding:16px;margin-top:14px;display:none}
-.total{font-size:29px;font-weight:800;color:var(--green);margin:5px 0 12px}
-.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #d4e1d7;font-size:13px}.line:last-child{border:0}
+small,.hint{color:var(--muted);font-size:12px;line-height:1.5}.options{display:grid;gap:9px}
+.option{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer}.option input{width:auto;accent-color:var(--green)}.option span{flex:1;font-size:14px}.option b{font-size:13px;white-space:nowrap}
+button{width:100%;border:0;border-radius:11px;background:var(--green);color:white;font-size:15px;font-weight:800;padding:14px;cursor:pointer}
+button.secondary{background:#e8f4eb;color:#14532d;border:1px solid #c8dfce}
+button:disabled{opacity:.55;cursor:wait}
+.location-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fbfdfb}
+.location-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:8px}
+.location-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.location-actions button{font-size:12px;padding:11px 7px}
+.remove-stop{background:#fff0f0;color:#a12d2d;border:1px solid #f0cccc}
+.map-help{margin:10px 0 0}.result{background:#f0f8f2;border:1px solid #cde7d4;border-radius:13px;padding:16px;margin-top:14px;display:none}
+.total{font-size:29px;font-weight:800;color:var(--green);margin:5px 0 12px}.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #d4e1d7;font-size:13px}.line:last-child{border:0}
 .wa{display:block;text-align:center;text-decoration:none;background:#168447;color:white;padding:14px;border-radius:11px;font-weight:800;margin-top:14px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30px}
-@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:26px}.card{padding:16px}}
+#mapModal{display:none;position:fixed;inset:0;background:#0009;z-index:9999;padding:12px;align-items:center;justify-content:center}
+.map-panel{background:white;width:min(760px,100%);height:min(760px,94vh);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.map-top{padding:13px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.map-top strong{flex:1;font-size:15px}.map-top button{width:auto;padding:9px 12px}
+#map{flex:1;min-height:250px}
+.map-bottom{padding:12px 14px;border-top:1px solid var(--line)}.map-bottom p{font-size:12px;color:var(--muted);margin:0 0 9px}
+.map-bottom button{padding:13px}
+@media(max-width:520px){h1{font-size:26px}.card{padding:16px}.location-actions{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -32,7 +44,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
   <div class="brand">🚚 INDAH TRANS</div>
   <div class="tag">Jasa angkut • Pindahan • Pengiriman barang</div>
   <h1>Hitung Estimasi Tarifmu</h1>
-  <p>Pilih kendaraan, masukkan jarak perjalanan, lalu lihat perkiraan biaya angkutan dan tenaga bongkar muat.</p>
+  <p>Pilih titik penjemputan dan beberapa tujuan langsung pada peta. Jarak rute akan dihitung otomatis.</p>
 </div></header>
 <main>
   <section class="card">
@@ -40,19 +52,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
     <div class="field"><label for="service">Jenis layanan</label>
       <select id="service"><option>Pindahan kost</option><option>Pindahan rumah</option><option>Pindahan kantor / toko</option><option>Pengiriman barang</option><option>Antar jemput KKN</option><option>Lainnya</option></select>
     </div>
-    <div class="field">
-      <label for="pickup">Lokasi penjemputan</label>
-      <input id="pickup" placeholder="Tempel alamat atau link lokasi Google Maps di sini">
-      <button class="map-button" type="button" onclick="openMaps('pickup')">📍 Pilih penjemputan di Google Maps</button>
-      <small>Buka Google Maps, pilih/tahan titik lokasi penjemputan, tekan Bagikan, lalu salin link dan tempel di kolom ini.</small>
+    <div class="location-item">
+      <div class="location-head">🟢 Titik penjemputan</div>
+      <div id="pickupAddress" class="hint">Belum dipilih. Tekan tombol pilih lokasi.</div>
+      <div class="location-actions">
+        <button class="secondary" type="button" onclick="openMap('pickup')">📍 Pilih di peta</button>
+        <button class="secondary" type="button" onclick="useMyLocation('pickup')">◎ Lokasi GPS saya</button>
+      </div>
     </div>
+    <div id="stops"></div>
+    <button class="secondary" type="button" id="addStop">＋ Tambah titik tujuan</button>
+    <p class="hint map-help">Pilih titik dengan mengetuk peta atau menggeser pin. Izinkan akses lokasi pada browser jika ingin memakai GPS. Tambahkan tujuan sesuai urutan perjalanan.</p>
     <div class="field">
-      <label for="destination">Lokasi pengantaran / tujuan</label>
-      <input id="destination" placeholder="Tempel alamat atau link lokasi Google Maps di sini">
-      <button class="map-button" type="button" onclick="openMaps('destination')">📍 Pilih tujuan di Google Maps</button>
-      <small>Pilih titik tujuan di Google Maps, tekan Bagikan, lalu salin link dan tempel di kolom ini.</small>
+      <label>Jarak seluruh rute</label>
+      <div id="distanceText" style="font-size:18px;font-weight:800;color:#166534">Belum dihitung</div>
+      <small>Jarak dihitung mengikuti jalan dari penjemputan, lalu tujuan 1, tujuan 2, dan seterusnya.</small>
     </div>
-    <div class="field"><label for="distance">Jarak perjalanan (km)</label><input id="distance" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Masukkan jarak dari Google Maps"><small>Untuk versi awal, masukkan jarak rute dari Google Maps. Fitur pengisian jarak otomatis akan disambungkan setelah pengaturan Google Maps tersedia.</small></div>
   </section>
   <section class="card">
     <h2>2. Pilih kendaraan</h2>
@@ -72,63 +87,149 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 18px 30p
   </section>
   <section class="card">
     <h2>4. Lihat estimasi biaya</h2>
-    <button id="calculate" type="button">HITUNG TARIF</button>
+    <button id="calculate" type="button">HITUNG TARIF OTOMATIS</button>
     <div class="result" id="result" aria-live="polite">
-      <small>ESTIMASI TOTAL BIAYA</small>
-      <div class="total" id="total">Rp0</div>
+      <small>ESTIMASI TOTAL BIAYA</small><div class="total" id="total">Rp0</div>
       <div class="line"><span>Tarif angkutan</span><b id="transport">Rp0</b></div>
       <div class="line"><span>Tenaga bongkar muat</span><b id="crewCost">Rp0</b></div>
-      <div class="line"><span>Jarak</span><b id="shownDistance">-</b></div>
+      <div class="line"><span>Total jarak rute</span><b id="shownDistance">-</b></div>
       <div class="line"><span>Kendaraan</span><b id="shownVehicle">-</b></div>
-      <p class="hint">Ini estimasi berdasarkan tarif dasar yang dimasukkan. Harga akhir dapat dikonfirmasi oleh admin INDAH TRANS.</p>
+      <p class="hint">Ini estimasi berdasarkan rute dan tarif dasar. Harga akhir dapat dikonfirmasi oleh admin INDAH TRANS.</p>
       <a class="wa" id="whatsapp" href="#" target="_blank" rel="noopener">PESAN VIA WHATSAPP</a>
     </div>
   </section>
 </main>
 <footer>INDAH TRANS • Melayani angkutan dan pengiriman barang</footer>
+
+<div id="mapModal" role="dialog" aria-modal="true" aria-label="Pilih titik pada peta">
+  <div class="map-panel">
+    <div class="map-top"><strong id="mapTitle">Pilih titik lokasi</strong><button type="button" class="secondary" onclick="closeMap()">Tutup ✕</button></div>
+    <div id="map"></div>
+    <div class="map-bottom"><p id="mapStatus">Ketuk peta untuk menaruh pin, atau geser pin ke lokasi yang tepat.</p><button type="button" id="confirmPoint">GUNAKAN TITIK INI</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-function openMaps(fieldId){
-  const value=document.getElementById(fieldId).value.trim();
-  const url=value
-    ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(value)
-    : 'https://www.google.com/maps';
-  window.open(url,'_blank','noopener');
-}
 const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
-document.getElementById('calculate').addEventListener('click',()=>{
-  const raw = document.getElementById('distance').value;
-  const km = Number(raw);
-  if(raw.trim()==='' || !Number.isFinite(km) || km<=0){
-    alert('Masukkan jarak perjalanan lebih dari 0 km terlebih dahulu.'); return;
-  }
-  const transport = 70000 + Math.max(0,km-3)*7500;
-  const crew = Number(document.querySelector('input[name="crew"]:checked').value);
-  const total = transport + crew;
-  document.getElementById('total').textContent=rupiah(total);
-  document.getElementById('transport').textContent=rupiah(transport);
-  document.getElementById('crewCost').textContent=rupiah(crew);
-  document.getElementById('shownDistance').textContent=km.toLocaleString('id-ID')+' km';
-  const vehicle=document.getElementById('vehicle').value;
-  const service=document.getElementById('service').value;
-  document.getElementById('shownVehicle').textContent=vehicle;
-  const crewLabel=crew===0?'Tanpa bantuan':crew===50000?'Driver saja':'Driver + kenek';
-  const msg=[
-    'Halo INDAH TRANS, saya ingin memesan jasa angkutan.',
-    'Layanan: '+service,
-    'Lokasi penjemputan: '+(document.getElementById('pickup').value||'-'),
-    'Link/alamat tujuan: '+(document.getElementById('destination').value||'-'),
-    'Jarak: '+km+' km',
-    'Kendaraan: '+vehicle,
-    'Tenaga bongkar muat: '+crewLabel,
-    'Estimasi tarif angkutan: '+rupiah(transport),
-    'Biaya tenaga: '+rupiah(crew),
-    'Estimasi total: '+rupiah(total),
-    'Mohon konfirmasi ketersediaan dan harga akhir. Terima kasih.'
-  ].join('\n');
-  document.getElementById('whatsapp').href='https://wa.me/6282136683656?text='+encodeURIComponent(msg);
-  document.getElementById('result').style.display='block';
-  document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+let points=[{id:'pickup',label:'Penjemputan',lat:null,lon:null,address:''}];
+let activePointId='pickup', map=null, marker=null, pendingLatLon=null, routeKm=null;
+const stopsEl=document.getElementById('stops');
+
+function getPoint(id){return points.find(p=>p.id===id)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderPoints(){
+  const pickup=getPoint('pickup');
+  document.getElementById('pickupAddress').textContent=pickup.address || 'Belum dipilih. Tekan tombol pilih lokasi.';
+  stopsEl.innerHTML='';
+  points.filter(p=>p.id!=='pickup').forEach((p,i)=>{
+    const div=document.createElement('div');div.className='location-item';
+    div.innerHTML=`<div class="location-head">📍 Tujuan ${i+1}</div><div class="hint">${escapeHtml(p.address || 'Belum dipilih. Pilih titik pada peta.')}</div>
+      <div class="location-actions"><button class="secondary" type="button" onclick="openMap('${p.id}')">📍 Pilih di peta</button><button class="remove-stop" type="button" onclick="removeStop('${p.id}')">Hapus tujuan</button></div>`;
+    stopsEl.appendChild(div);
+  });
+  document.getElementById('distanceText').textContent=routeKm===null?'Belum dihitung':routeKm.toFixed(1)+' km';
+}
+function addStop(){
+  const n=points.filter(p=>p.id!=='pickup').length+1;
+  const id='stop'+Date.now()+Math.floor(Math.random()*1000);
+  points.push({id,label:'Tujuan '+n,lat:null,lon:null,address:''});routeKm=null;renderPoints();
+}
+function removeStop(id){points=points.filter(p=>p.id!==id);routeKm=null;renderPoints()}
+document.getElementById('addStop').addEventListener('click',addStop);
+
+function openMap(id){
+  activePointId=id;pendingLatLon=null;
+  const p=getPoint(id);
+  document.getElementById('mapTitle').textContent=p.label==='Penjemputan'?'Pilih titik penjemputan':'Pilih '+p.label.toLowerCase();
+  document.getElementById('mapStatus').textContent='Ketuk peta untuk menaruh pin, atau geser pin ke lokasi yang tepat.';
+  document.getElementById('mapModal').style.display='flex';
+  setTimeout(()=>{
+    if(!map){
+      map=L.map('map').setView([-7.7956,110.3695],12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+      map.on('click',e=>setPending(e.latlng.lat,e.latlng.lng));
+    }
+    map.invalidateSize();
+    if(p.lat!==null){map.setView([p.lat,p.lon],16);setPending(p.lat,p.lon)}
+    else if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(pos=>{if(document.getElementById('mapModal').style.display==='flex' && pendingLatLon===null)map.setView([pos.coords.latitude,pos.coords.longitude],16)},()=>{});
+    }
+  },180);
+}
+function setPending(lat,lon){
+  pendingLatLon={lat,lon};
+  if(marker)marker.remove();
+  marker=L.marker([lat,lon],{draggable:true}).addTo(map);
+  marker.on('dragend',e=>{const ll=e.target.getLatLng();pendingLatLon={lat:ll.lat,lon:ll.lng};updateMapStatus()});
+  updateMapStatus();
+}
+function updateMapStatus(){
+  if(pendingLatLon)document.getElementById('mapStatus').textContent=`Titik dipilih: ${pendingLatLon.lat.toFixed(6)}, ${pendingLatLon.lon.toFixed(6)}. Tekan “Gunakan titik ini”.`;
+}
+function closeMap(){document.getElementById('mapModal').style.display='none'}
+async function reverseGeocode(lat,lon){
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`);
+    if(!r.ok)throw new Error('Geocoding gagal');
+    const d=await r.json();return d.display_name || `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+  }catch(e){return `${lat.toFixed(6)}, ${lon.toFixed(6)}`}
+}
+document.getElementById('confirmPoint').addEventListener('click',async()=>{
+  if(!pendingLatLon){alert('Ketuk peta atau geser pin terlebih dahulu.');return}
+  const p=getPoint(activePointId);if(!p)return;
+  const btn=document.getElementById('confirmPoint');btn.disabled=true;btn.textContent='MENGAMBIL ALAMAT...';
+  p.lat=pendingLatLon.lat;p.lon=pendingLatLon.lon;p.address=await reverseGeocode(p.lat,p.lon);
+  routeKm=null;renderPoints();btn.disabled=false;btn.textContent='GUNAKAN TITIK INI';closeMap();
 });
+function useMyLocation(id){
+  if(!navigator.geolocation){alert('Browser ini tidak mendukung GPS.');return}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const p=getPoint(id);if(!p)return;
+    p.lat=pos.coords.latitude;p.lon=pos.coords.longitude;
+    p.address=await reverseGeocode(p.lat,p.lon);routeKm=null;renderPoints();
+  },err=>alert('Lokasi belum bisa diakses. Izinkan akses lokasi pada browser dan pastikan GPS aktif.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+
+async function calculateRoute(){
+  if(points.some(p=>p.lat===null || p.lon===null)){
+    alert('Pilih titik penjemputan dan semua tujuan pada peta terlebih dahulu.');return null;
+  }
+  if(points.length<2){alert('Tambahkan minimal satu titik tujuan.');return null}
+  const coords=points.map(p=>`${p.lon},${p.lat}`).join(';');
+  const url=`https://router.project-osrm.org/route/v1/driving/${coords}?overview=false&steps=false`;
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('Layanan perhitungan rute sedang tidak tersedia.');
+  const data=await response.json();
+  if(data.code!=='Ok' || !data.routes || !data.routes.length)throw new Error('Rute jalan tidak ditemukan untuk titik yang dipilih.');
+  return data.routes[0].distance/1000;
+}
+document.getElementById('calculate').addEventListener('click',async()=>{
+  const btn=document.getElementById('calculate');btn.disabled=true;btn.textContent='MENGHITUNG RUTE...';
+  try{
+    const km=await calculateRoute();if(km===null)return;routeKm=km;
+    const transport=70000+Math.max(0,km-3)*7500;
+    const crew=Number(document.querySelector('input[name="crew"]:checked').value);
+    const total=transport+crew;const vehicle=document.getElementById('vehicle').value;
+    document.getElementById('total').textContent=rupiah(total);
+    document.getElementById('transport').textContent=rupiah(transport);
+    document.getElementById('crewCost').textContent=rupiah(crew);
+    document.getElementById('shownDistance').textContent=km.toFixed(1)+' km';
+    document.getElementById('shownVehicle').textContent=vehicle;
+    const service=document.getElementById('service').value;
+    const crewLabel=crew===0?'Tanpa bantuan':crew===50000?'Driver saja':'Driver + kenek';
+    const routeLines=points.map((p,i)=>`${i===0?'Penjemputan':p.label}: ${p.address} (${p.lat.toFixed(6)}, ${p.lon.toFixed(6)})`);
+    const msg=['Halo INDAH TRANS, saya ingin memesan jasa angkutan.','Layanan: '+service,...routeLines,
+      'Urutan rute: '+points.map(p=>p.label).join(' → '),'Total jarak rute: '+km.toFixed(1)+' km','Kendaraan: '+vehicle,
+      'Tenaga bongkar muat: '+crewLabel,'Estimasi tarif angkutan: '+rupiah(transport),'Biaya tenaga: '+rupiah(crew),
+      'Estimasi total: '+rupiah(total),'Mohon konfirmasi ketersediaan dan harga akhir. Terima kasih.'].join('\n');
+    document.getElementById('whatsapp').href='https://wa.me/6282136683656?text='+encodeURIComponent(msg);
+    document.getElementById('result').style.display='block';document.getElementById('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+    document.getElementById('distanceText').textContent=km.toFixed(1)+' km';
+  }catch(e){alert(e.message+' Coba beberapa saat lagi.')}
+  finally{btn.disabled=false;btn.textContent='HITUNG TARIF OTOMATIS'}
+});
+renderPoints();
 </script>
 </body>
 </html>
