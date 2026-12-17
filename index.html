@@ -253,7 +253,23 @@ searchInput.addEventListener('input',()=>{
       }catch(err){
         if(err.name==='AbortError')throw err;
       }
-      // Cadangan: Open-Meteo Geocoding, tanpa API key.
+      // Cadangan pertama: Nominatim OpenStreetMap, mendukung POI/tempat.
+      if(!results.length){
+        try{
+          const nominatimUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=id&q='+encodeURIComponent(q);
+          const response=await fetch(nominatimUrl,{signal,headers:{'Accept':'application/json'}});
+          if(response.ok){
+            const data=await response.json();
+            results=(data||[]).map(item=>({
+              lat:item.lat,lon:item.lon,
+              address:item.display_name||'Lokasi terpilih'
+            })).filter(item=>Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
+          }
+        }catch(err){
+          if(err.name==='AbortError')throw err;
+        }
+      }
+      // Cadangan kedua: Open-Meteo Geocoding, terutama untuk nama kota.
       if(!results.length){
         const backupUrl='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=id&format=json&countryCode=ID';
         const response=await fetch(backupUrl,{signal,headers:{'Accept':'application/json'}});
